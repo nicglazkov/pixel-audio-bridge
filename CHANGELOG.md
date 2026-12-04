@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Security
+- `pab` writes each saved setting quoted, so a phone address or device name that contains shell syntax is stored as text and can no longer run commands the next time `pab` reads its config. An address is remembered only if it looks like an IP address.
+
 ## [1.1.0] 2026-08-02
 
 Signed, notarized distribution. No build tools required to install.

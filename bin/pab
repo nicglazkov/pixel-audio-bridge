@@ -107,15 +107,21 @@ die()  { log "ERROR: $*"; exit 1; }
 # no control characters, so quotes and backslashes are the only escaping needed.
 esc_json() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
 
+# The config file is sourced as shell on every run, and some values come from the
+# network (an adb transport's address, an mDNS answer), so each one is written
+# with %q: whatever it holds, sourcing it back only ever assigns a string.
 save_config() {
-    cat > "$CONFIG_FILE" <<EOF
-# pixel-audio-bridge config, written by 'pab'
-PHONE_IP="$PHONE_IP"
-OUTPUT_MATCH="$OUTPUT_MATCH"
-OUTPUT_UID="$_cfg_output_uid"
-PHONE_SERIAL="$_cfg_phone_serial"
-EOF
+    {
+        echo "# pixel-audio-bridge config, written by 'pab'"
+        printf 'PHONE_IP=%q\n'     "$PHONE_IP"
+        printf 'OUTPUT_MATCH=%q\n' "$OUTPUT_MATCH"
+        printf 'OUTPUT_UID=%q\n'   "$_cfg_output_uid"
+        printf 'PHONE_SERIAL=%q\n' "$_cfg_phone_serial"
+    } > "$CONFIG_FILE"
 }
+
+# An IPv4 or IPv6 address and nothing else, before it is remembered.
+is_ip() { [[ "$1" =~ ^[0-9A-Fa-f.:]{2,45}$ ]]; }
 
 
 # ------------------------------------------------------------------ presentation
@@ -263,6 +269,7 @@ adopt_ip_from_tcp() {
     local t
     [ -n "$PHONE_IP" ] && return 0
     t=$(tcp_serial); [ -z "$t" ] && return 1
+    is_ip "${t%%:*}" || return 1
     PHONE_IP="${t%%:*}"; save_config; log "adopted phone IP from active transport: $PHONE_IP"
 }
 
@@ -623,7 +630,7 @@ cmd_pair() {
     local model; model=$(adb -s "$tcp" shell getprop ro.product.model </dev/null 2>/dev/null | tr -d '\r')
     ui_good "${model:-phone} is ready over Wi-Fi"
 
-    PHONE_IP="${connect%%:*}"
+    is_ip "${connect%%:*}" && PHONE_IP="${connect%%:*}"
     save_config
     ui_rule
     printf '%sDone.%s Start the app, or run %spab run --wireless%s\n\n' "$C_OK" "$C_0" "$C_B" "$C_0"

@@ -15,7 +15,7 @@ BUILD="$ROOT/build"
 APP="$BUILD/PixelAudioBridge.app"
 CONTENTS="$APP/Contents"
 
-VERSION="1.3.0"
+VERSION="1.3.1"
 MIN_MACOS="14.0"
 # By SHA-1: the original and the G2 Developer ID Application certificates share
 # one name, which codesign rejects as ambiguous. This is the G2 one (2031-09-17).

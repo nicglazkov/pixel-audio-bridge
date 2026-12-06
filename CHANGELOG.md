@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.3.1] 2026-12-05
+
 ### Security
 - `pab` writes each saved setting quoted, so a phone address or device name that contains shell syntax is stored as text and can no longer run commands the next time `pab` reads its config. An address is remembered only if it looks like an IP address.
 
